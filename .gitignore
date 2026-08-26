@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .env
+.env.local
+.env*.local
 .coverage
 htmlcov/
 .idea/
@@ -11,3 +13,6 @@ node_modules/
 .next/
 dist/
 build/
+*.db
+chroma_data/
+test_chroma_data/

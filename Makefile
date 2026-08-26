@@ -1,12 +1,14 @@
 run:
-	uvicorn backend.app.main:app --reload
+	cd backend && venv/bin/uvicorn app.main:app --reload
 
 test:
-	pytest -v
+	cd backend && venv/bin/pytest -v
+
+migrate:
+	cd backend && venv/bin/alembic upgrade head
 
 stop:
-	pkill -f "uvicorn backend.app.main:app"
+	pkill -f "uvicorn app.main:app" || true
 
-restart:
-	pkill -f "uvicorn backend.app.main:app" || true
-	uvicorn backend.app.main:app --reload
+restart: stop
+	cd backend && venv/bin/uvicorn app.main:app --reload
