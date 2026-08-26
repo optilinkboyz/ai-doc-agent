@@ -10,7 +10,7 @@ from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.user import UserRead
-from app.services.google_oauth import get_google_oauth_client
+from app.services.google_oauth import GoogleOAuthNotConfigured, get_google_oauth_client
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -19,8 +19,13 @@ STATE_COOKIE = "oauth_state"
 
 @router.get("/login")
 def login():
+    try:
+        oauth_client = get_google_oauth_client()
+    except GoogleOAuthNotConfigured as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
     state = secrets.token_urlsafe(24)
-    url = get_google_oauth_client().build_authorization_url(state)
+    url = oauth_client.build_authorization_url(state)
     response = RedirectResponse(url)
     response.set_cookie(STATE_COOKIE, state, httponly=True, max_age=600, samesite="lax")
     return response
@@ -36,7 +41,12 @@ def callback(
     if not oauth_state or state != oauth_state:
         raise HTTPException(status_code=400, detail="Invalid OAuth state")
 
-    userinfo = get_google_oauth_client().exchange_code_for_userinfo(code)
+    try:
+        oauth_client = get_google_oauth_client()
+    except GoogleOAuthNotConfigured as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    userinfo = oauth_client.exchange_code_for_userinfo(code)
     email = userinfo["email"]
     sub = userinfo["sub"]
     name = userinfo.get("name", email)

@@ -1,4 +1,5 @@
 from app.models.user import User
+from app.services.google_oauth import GoogleOAuthNotConfigured
 
 
 class FakeGoogleOAuthClient:
@@ -11,6 +12,17 @@ def test_login_redirects_to_google_and_sets_state_cookie(unauthenticated_client)
     assert response.status_code in (302, 307)
     assert "accounts.google.com" in response.headers["location"]
     assert "oauth_state" in response.cookies
+
+
+def test_login_returns_clear_error_when_oauth_not_configured(unauthenticated_client, monkeypatch):
+    def _raise():
+        raise GoogleOAuthNotConfigured("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be set")
+
+    monkeypatch.setattr("app.api.auth.get_google_oauth_client", _raise)
+
+    response = unauthenticated_client.get("/auth/login", follow_redirects=False)
+    assert response.status_code == 503
+    assert "GOOGLE_CLIENT_ID" in response.json()["detail"]
 
 
 def test_callback_rejects_mismatched_state(unauthenticated_client):
@@ -63,3 +75,19 @@ def test_me_rejects_bad_token(unauthenticated_client):
         "/auth/me", headers={"Authorization": "Bearer not-a-real-token"}
     )
     assert response.status_code == 401
+
+
+def test_google_oauth_client_rejects_missing_credentials(monkeypatch):
+    from app.core.config import Settings
+    from app.services.google_oauth import GoogleOAuthClient
+
+    monkeypatch.setattr(
+        "app.services.google_oauth.get_settings",
+        lambda: Settings(google_client_id=None, google_client_secret=None),
+    )
+
+    try:
+        GoogleOAuthClient()
+        assert False, "expected GoogleOAuthNotConfigured"
+    except GoogleOAuthNotConfigured:
+        pass

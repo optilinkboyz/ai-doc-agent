@@ -9,9 +9,18 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"
 USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 
 
+class GoogleOAuthNotConfigured(RuntimeError):
+    pass
+
+
 class GoogleOAuthClient:
     def __init__(self):
         settings = get_settings()
+        if not settings.google_client_id or not settings.google_client_secret:
+            raise GoogleOAuthNotConfigured(
+                "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must both be set to use "
+                "Google sign-in. Check your .env and recreate the container."
+            )
         self._client_id = settings.google_client_id
         self._client_secret = settings.google_client_secret
         self._redirect_uri = settings.google_redirect_uri
