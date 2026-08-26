@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Nav } from "@/components/Nav";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "DocuMind AI",
+  description: "AI-generated documentation and knowledge search for your GitHub repositories.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Nav />
+        <main className="container">{children}</main>
+      </body>
+    </html>
+  );
+}
