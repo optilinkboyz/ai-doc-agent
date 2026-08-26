@@ -1,5 +1,4 @@
-
-from app.main import health
+from backend.app.main import health
 
 def test_health():
-    assert health()["status"] == "ok"
+    assert health()["status"]=="ok"

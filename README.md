@@ -1,3 +1,2 @@
-# AI Documentation Agent
-
-Sprint 0 starter architecture for a multi-agent documentation platform.
+# AI Doc Agent
+Enterprise AI documentation platform scaffold.
